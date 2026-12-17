@@ -2636,7 +2636,23 @@ dhcp_inform(struct interface *ifp)
 #endif
 			ia = ipv4_iffindaddr(ifp,
 			    &ifo->req_addr, &ifo->req_mask);
-			assert(ia != NULL);
+			if (ia == NULL) {
+				/* noarp: no probe added it, so add it as dhcp_finish_dad does. */
+				struct bootp *bootp = state->new;
+				size_t len = state->new_len;
+
+				state->new = state->offer;
+				state->new_len = state->offer_len;
+				get_lease(ifp, &state->lease, state->new,
+				    state->new_len);
+				ia = ipv4_applyaddr(ifp);
+				state->new = bootp;
+				state->new_len = len;
+				free(state->offer);
+				state->offer = NULL;
+				if (ia == NULL)
+					return;
+			}
 		}
 	}
 
