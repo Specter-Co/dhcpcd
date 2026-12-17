@@ -2650,6 +2650,7 @@ dhcp_inform(struct interface *ifp)
 				state->new_len = len;
 				free(state->offer);
 				state->offer = NULL;
+				state->offer_len = 0;
 				if (ia == NULL)
 					return;
 			}
