@@ -825,7 +825,8 @@ ipv4_applyaddr(void *arg)
 	if (state->state == DHS_BOUND) {
 		script_runreason(ifp, state->reason);
 		dhcpcd_daemonise(ifp->ctx);
-	}
+	} else if (ifo->options & DHCPCD_INFORM)
+		dhcpcd_daemonise(ifp->ctx);
 	return ia;
 }
 
